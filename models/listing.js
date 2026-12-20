@@ -32,6 +32,12 @@ const listingSchema = new Schema({
     price: Number,
     location: String,
     country: String,
+    reviews: [
+        {
+            type:Schema.Types.ObjectId,    //add revive into the listingSchema
+            ref: "Review"
+        },
+    ],
 });
 
 //Creating a Model by using above Schema

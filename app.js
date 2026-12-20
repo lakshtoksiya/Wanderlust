@@ -3,7 +3,7 @@ const express = require("express");
 const app = express();
 //Requiring the Mongoose
 const mongoose = require("mongoose");
-//Requiring the Model
+//Requiring the Listing Model
 const Listing = require("./models/listing.js");
 //Requiring the path
 const path = require("path");
@@ -28,6 +28,9 @@ const ExpressError = require("./utils/ExpressError.js");
 
 //Requiring JOI-SCHEMA Validation
 const {listingSchema} = require("./schema.js");
+
+//Requiring REVIEW-MODEL 
+const Review = require("./models/review.js");
 
 //Setting-Up VIEW ENGINE and PATH for ejs
 app.set("view engine", "ejs");
@@ -139,6 +142,23 @@ app.delete("/listings/:id", wrapAsync(async (req, res) => {
     res.redirect("/listings");
 }));
 
+
+
+//REVIEWs POST-ROUTE
+app.post("/listings/:id/reviews", async (req, res) => {
+    let listing = await Listing.findById(req.params.id);
+    let newReview = new Review(req.body.review);
+
+    listing.reviews.push(newReview);
+
+    await newReview.save();
+    await listing.save();
+
+    // console.log("New review saved");
+    // res.send("New review added");
+
+    res.redirect(`/listings/${listing._id}`);
+});
 
 
 
