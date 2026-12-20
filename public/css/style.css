@@ -1,0 +1,135 @@
+body {
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container {
+    flex: 1;
+}
+
+
+/* Navbar Styling */
+.navbar {
+    height: 5rem;
+    background-color: white;
+}
+
+/* Icon */
+.fa-compass {
+    color: #fe424d;
+    font-size: 2rem;
+}
+
+/* Options */
+ /* navbar pe bootstrap strap ki styling lag rhai ti but ab CSS ki custom sytyling(overpower) hi lagegi, as it is set to -> IMPORTANT */
+.nav-link {
+    color: black !important;  
+}
+
+
+/* Footer Styling */
+     /* working on the footer links */
+.footer-info-links a {
+    text-decoration: none;
+    color: black;
+}
+
+.footer-info-links a:hover{
+    text-decoration: underline;
+}
+
+.footer-info-links,
+ .footer-info-socials,
+ .footer-info-brand 
+{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-info-socials i {
+    margin-right: 1rem;
+    font-size: 1.2 rem;
+}
+
+
+/* Elements ko align karne ke liye */
+.footer-info {
+    /* sari chize centre mein karne ke liye */
+    text-align: center;
+    height: 8rem;
+    background-color: #ebebeb;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: space-evenly;
+}
+
+
+/* Cards */
+.card {
+    border: none !important;
+    margin-bottom: 2rem;
+}
+
+.card-img-top {
+   border-radius: 1rem !important;
+   width: 100% !important;
+   object-fit: cover !important;
+}
+
+.card-body {
+    padding: 0;
+}
+
+.card-text p {
+    font-weight: 400 !important;
+}
+
+.listing-link {
+    text-decoration: none;
+}
+
+
+/* OVERLAYS */
+/* Card Effect */
+.card-img-overlay {
+    opacity: 0;
+}
+
+.card-img-overlay:hover {
+    opacity: 0.2;
+    background-color: white;
+}
+
+/* New form(PAGE) Button */
+.add-btn {
+    background-color: #fe424d !important;
+    border: none !important;
+}
+
+/* Edit form(PAGE) Button */
+.edit-btn {
+    background-color: #fe424d !important;
+    border: none !important;
+}
+
+/* .edit-btn {
+  background-color: #fe424d;
+  border: none;
+  color: white;
+} */
+
+.edit-btn:hover {
+  background-color: red !important;
+  color: white !important;
+}
+
+/* Show Page */
+.show-img {
+  height: 25rem;
+  object-fit: cover;
+}
