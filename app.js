@@ -35,6 +35,14 @@ const {reviewSchema} = require("./schema.js");
 //Requiring REVIEW-MODEL 
 const Review = require("./models/review.js");
 
+
+//Requiring Express Router for Lisitng
+const listings = require("./routes/listing.js");
+
+
+//Requiring Express Router for Review
+const reviews = require("./routes/review.js");
+
 //Setting-Up VIEW ENGINE and PATH for ejs
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -64,153 +72,18 @@ app.get("/", (req, res) => {
     res.send("Hi,I am Root");
 });
 
-//JOI_SCHEMA VALIDATION for LISTING
-const validateListing = (req, res, next) => {
-    let {error} = listingSchema.validate(req.body);
-   if(error){
-    let errMsg = error.details.map((el) => el.message).join(",");
-                  //saari-ki-saari error details se -> individual el ka message return hokar aa jayega
-    throw new ExpressError(400, errMsg);
-   }
-    else {
-        next();
-    }
-};
-
-
-//JOI_SCHEMA VALIDATION for REVIEW
-const validateReview = (req, res, next) => {
-    let {error} = reviewSchema.validate(req.body);
-   if(error){
-    let errMsg = error.details.map((el) => el.message).join(",");
-                  //saari-ki-saari error details se -> individual el ka message return hokar aa jayega
-    throw new ExpressError(400, errMsg);
-   }
-    else {
-        next();
-    }
-};
-
-
-//INDEX ROUTE (TO PRINT ALL THE DATA)
-app.get("/listings", wrapAsync(async (req, res) => {
-       const allListings = await Listing.find({});
-       res.render("listings/index.ejs", {allListings});
-    }));
-
-
-//NEW ROUTE
-app.get("/listings/new", (req, res) => {
-    res.render("listings/new.ejs")
-});
-
-
-//SHOW ROUTE(individual listing ka poora-ka-poora data print karvana)
-app.get("/listings/:id" , wrapAsync(async (req, res) => {
-    let {id} = req.params;//extracting the id
-    const listing = await Listing.findById(id).populate("reviews");;   //finding on the basis of id
-        //jo bhi data aaega usee ham pass kar denge show.ejs ko
-        res.render("listings/show.ejs", {listing});
-}));
-
-
-//CREATE ROUTE(accepting request from new route)
-   //ASYNCHRONOUS FUNCTION because we are performing changes in the DataBase
-app.post(
-    "/listings", 
-    validateListing,
-    wrapAsync(async (req, res) => { 
-//    let result = listingSchema.validate(req.body);
-//    console.log(result);
-//    if(result.error){
-//     throw new ExpressError(400, result.error);
-//    }
-   const newListing = new Listing(req.body.listing);
-   await newListing.save();
-   res.redirect("/listings");          
-}));
-
-
-//EDIT ROUTE
-app.get("/listings/:id/edit", wrapAsync(async (req, res) => {
-    let {id} = req.params; //extracting the id
-    const listing = await Listing.findById(id);   //finding listing on the basis of id
-        //jo bhi data(listing) aaega usee ham pass kar denge edit.ejs ko
-        res.render("listings/edit.ejs", {listing});
-}));
-
-
-//UPDATE ROUTE
-app.put(
-    "/listings/:id", 
-    validateListing,
-    wrapAsync(async (req, res) => {
-      let {id} = req.params; //extracting the id
-      await Listing.findByIdAndUpdate(id, {...req.body.listing});
-    //   res.redirect("/listings");
-
-      //show route pe bhi redirect kar sakte hai
-      res.redirect(`/listings/${id}`);
-}));
-
-
-//DELETE ROUTE
-app.delete("/listings/:id", wrapAsync(async (req, res) => {
-    let {id} = req.params;
-    let deletedListing = await Listing.findByIdAndDelete(id);
-    console.log(deletedListing);
-    res.redirect("/listings");
-}));
 
 
 
-//REVIEWs POST-ROUTE
-app.post("/listings/:id/reviews", validateReview, wrapAsync(async (req, res) => {
-    let listing = await Listing.findById(req.params.id);
-    let newReview = new Review(req.body.review);
-
-    listing.reviews.push(newReview);
-
-    await newReview.save();
-    await listing.save();
-
-    // console.log("New review saved");
-    // res.send("New review added");
-
-    res.redirect(`/listings/${listing._id}`);
-}));
 
 
-//REVIEWS DELETE ROUTE
-app.delete("/listings/:id/reviews/:reviewId", wrapAsync(async (req, res) => {
-    let {id, reviewId} = req.params;
-
-    await Listing.findByIdAndUpdate(id, {$pull: {reviews: reviewId}});
-    await Review.findByIdAndDelete(reviewId);
-
-    res.redirect(`/listings/${id}`);
-}));
+app.use("/listings", listings);
+app.use("/listings/:id/reviews", reviews);
 
 
 
-// //TESTING THE MODEL
-// app.get("/testListing", async (req, res) => {    //accessing the model
-//     let sampleListing = new Listing({
-//         title: "My New Villa",
-//         description: "By the beach",
-//         image:"",
-//         price: 1200,                 //SAMPLE LISTING(creating a dummy data into MongoDB DataBase)
-//         location: "Calangaute, Goa",
-//         country: "India",
-//     });
-//     //SAVING THE SAMPLE LISTING INTO THE DATABASE
-//     await sampleListing.save();
-//     console.log("sample(dummy) data was saved");
-//     res.send("successful testing");
-// });
 
-
-//SENDING STANDARD REESPONSE IF NON OF THE ROUTE GETS THE REQUEST
+//SENDING STANDARD REESPONSE IF NONe OF THE ROUTE GETS THE REQUEST
 app.all("/{*splat}", (req, res, next) => {
     next(new ExpressError(404, "OOPS!Page Not Found!"));
 })
