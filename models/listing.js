@@ -3,6 +3,9 @@ const mongoose = require("mongoose");
 //mongoose.schema ko ham Schema mein store kar lenge for CONVENIENCE
 const Schema = mongoose.Schema;
 
+//Requiring Review Model
+const Review = require("./review.js");
+
 //Creating the Listing Schema
 const listingSchema = new Schema({
     title: {
@@ -39,6 +42,13 @@ const listingSchema = new Schema({
         },
     ],
 });
+
+listingSchema.post("findOneAndDelete", async (listing) => {
+    if(listing){
+        await Review.deleteMany({_id: {$in: listing.reviews}});
+    }
+});
+
 
 //Creating a Model by using above Schema
  const Listing = mongoose.model("Listing", listingSchema);

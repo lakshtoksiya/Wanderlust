@@ -70,7 +70,7 @@ body {
 
 
 /* Cards */
-.card {
+.listing-card {
     border: none !important;
     margin-bottom: 2rem;
 }
@@ -132,4 +132,14 @@ body {
 .show-img {
   height: 25rem;
   object-fit: cover;
+}
+
+/* Review Card */
+.review-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.review-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }

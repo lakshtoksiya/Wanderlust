@@ -26,8 +26,11 @@ const wrapAsync = require("./utils/wrapAsync.js");
 //Requiring ExpressError CLASS
 const ExpressError = require("./utils/ExpressError.js");
 
-//Requiring JOI-SCHEMA Validation
+//Requiring JOI-SCHEMA Validation for Listing
 const {listingSchema} = require("./schema.js");
+
+//Requiring JOI-SCHEMA Validation for Review
+const {reviewSchema} = require("./schema.js");
 
 //Requiring REVIEW-MODEL 
 const Review = require("./models/review.js");
@@ -61,7 +64,7 @@ app.get("/", (req, res) => {
     res.send("Hi,I am Root");
 });
 
-//JOI_SCHEMA VALIDATION
+//JOI_SCHEMA VALIDATION for LISTING
 const validateListing = (req, res, next) => {
     let {error} = listingSchema.validate(req.body);
    if(error){
@@ -69,6 +72,23 @@ const validateListing = (req, res, next) => {
                   //saari-ki-saari error details se -> individual el ka message return hokar aa jayega
     throw new ExpressError(400, errMsg);
    }
+    else {
+        next();
+    }
+};
+
+
+//JOI_SCHEMA VALIDATION for REVIEW
+const validateReview = (req, res, next) => {
+    let {error} = reviewSchema.validate(req.body);
+   if(error){
+    let errMsg = error.details.map((el) => el.message).join(",");
+                  //saari-ki-saari error details se -> individual el ka message return hokar aa jayega
+    throw new ExpressError(400, errMsg);
+   }
+    else {
+        next();
+    }
 };
 
 
@@ -88,7 +108,7 @@ app.get("/listings/new", (req, res) => {
 //SHOW ROUTE(individual listing ka poora-ka-poora data print karvana)
 app.get("/listings/:id" , wrapAsync(async (req, res) => {
     let {id} = req.params;//extracting the id
-    const listing = await Listing.findById(id);   //finding on the basis of id
+    const listing = await Listing.findById(id).populate("reviews");;   //finding on the basis of id
         //jo bhi data aaega usee ham pass kar denge show.ejs ko
         res.render("listings/show.ejs", {listing});
 }));
@@ -145,7 +165,7 @@ app.delete("/listings/:id", wrapAsync(async (req, res) => {
 
 
 //REVIEWs POST-ROUTE
-app.post("/listings/:id/reviews", async (req, res) => {
+app.post("/listings/:id/reviews", validateReview, wrapAsync(async (req, res) => {
     let listing = await Listing.findById(req.params.id);
     let newReview = new Review(req.body.review);
 
@@ -158,7 +178,18 @@ app.post("/listings/:id/reviews", async (req, res) => {
     // res.send("New review added");
 
     res.redirect(`/listings/${listing._id}`);
-});
+}));
+
+
+//REVIEWS DELETE ROUTE
+app.delete("/listings/:id/reviews/:reviewId", wrapAsync(async (req, res) => {
+    let {id, reviewId} = req.params;
+
+    await Listing.findByIdAndUpdate(id, {$pull: {reviews: reviewId}});
+    await Review.findByIdAndDelete(reviewId);
+
+    res.redirect(`/listings/${id}`);
+}));
 
 
 
