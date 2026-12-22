@@ -1,0 +1,30 @@
+<% if(success && success.length) { %>
+<div class="alert alert-success alert-dismissible fade show col-6 offset-3" role="alert">
+     <%= success %>  
+     <button 
+     type="button" 
+     class="btn-close" 
+     data-bs-dismiss="alert" 
+     aria-label="Close"
+     ></button> 
+</div>
+<% } %>
+
+ <!--accessing the success flash variable(app.js ke andar jise hamne middleware ke andar res ke locals ke andar define kiya hai)-->
+     
+
+
+  <!--accessing the error flash variable(app.js ke andar jise hamne middleware ke andar res ke locals ke andar define kiya hai)-->
+
+ <% if(error && error.length) { %>
+<div class="alert alert-danger alert-dismissible fade show col-6 offset-3" role="alert">
+     <%= error %>  
+     <button 
+     type="button" 
+     class="btn-close" 
+     data-bs-dismiss="alert" 
+     aria-label="Close"
+     ></button> 
+</div>
+<% } %>
+

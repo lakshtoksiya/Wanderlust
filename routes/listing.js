@@ -2,6 +2,10 @@
 const express = require("express");
 
 
+//Creating the Router Object 
+const router = express.Router();
+
+
 //Requiring the wrapAsync
 const wrapAsync = require("../utils/wrapAsync.js");
 
@@ -17,9 +21,6 @@ const {listingSchema} = require("../schema.js");
 //Requiring the Listing Model
 const Listing = require("../models/listing.js");
 
-
-//Creating the Router Object 
-const router = express.Router();
 
 
 //JOI_SCHEMA VALIDATION for LISTING
@@ -53,6 +54,11 @@ router.get("/new", (req, res) => {
 router.get("/:id" , wrapAsync(async (req, res) => {
     let {id} = req.params;//extracting the id
     const listing = await Listing.findById(id).populate("reviews");;   //finding on the basis of id
+
+    if(!listing){
+        req.flash("error", "The listing you requested for does not exist !");
+    };
+
         //jo bhi data aaega usee ham pass kar denge show.ejs ko
         res.render("listings/show.ejs", {listing});
 }));
@@ -72,6 +78,7 @@ router.post(
 //    }
    const newListing = new Listing(req.body.listing);
    await newListing.save();
+   req.flash("success", "New Listing Created !");
    res.redirect("/listings");          
 }));
 
@@ -94,6 +101,7 @@ router.put(
       await Listing.findByIdAndUpdate(id, {...req.body.listing});
     //   res.redirect("/listings");
 
+      req.flash("success", "Listing Updated !");    
       //show route pe bhi redirect kar sakte hai
       res.redirect(`/listings/${id}`);
 }));
@@ -104,6 +112,7 @@ router.delete("/:id", wrapAsync(async (req, res) => {
     let {id} = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);
     console.log(deletedListing);
+    req.flash("success", "Listing Deleted !");
     res.redirect("/listings");
 }));
 

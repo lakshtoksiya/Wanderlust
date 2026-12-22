@@ -3,8 +3,6 @@ const express = require("express");
 const app = express();
 //Requiring the Mongoose
 const mongoose = require("mongoose");
-//Requiring the Listing Model
-const Listing = require("./models/listing.js");
 //Requiring the path
 const path = require("path");
 
@@ -20,20 +18,10 @@ const ejsMate = require("ejs-mate");  //helps to create mutiple templates and la
 // Setting ejs-mate as the template engine
 app.engine("ejs", ejsMate);
 
-//Requiring the wrapAsync
-const wrapAsync = require("./utils/wrapAsync.js");
 
 //Requiring ExpressError CLASS
 const ExpressError = require("./utils/ExpressError.js");
 
-//Requiring JOI-SCHEMA Validation for Listing
-const {listingSchema} = require("./schema.js");
-
-//Requiring JOI-SCHEMA Validation for Review
-const {reviewSchema} = require("./schema.js");
-
-//Requiring REVIEW-MODEL 
-const Review = require("./models/review.js");
 
 
 //Requiring Express Router for Lisitng
@@ -43,12 +31,40 @@ const listings = require("./routes/listing.js");
 //Requiring Express Router for Review
 const reviews = require("./routes/review.js");
 
+
 //Setting-Up VIEW ENGINE and PATH for ejs
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
+
 //Serving STATIC FILES(website -> img, css-styling, js logic servning with our templates) in a PUBLIC FOLDER
 app.use(express.static(path.join(__dirname, "/public")));
+
+
+//Requiring EXPRESS-SESSION Middleware
+const session = require("express-session");
+//Creating SESSION-OPTIONS
+const sessionOptions = {
+    secret: "mysupersecretcode",
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+    },
+};
+
+
+//Requiring the CONNECT-FLASH
+const flash = require("connect-flash");
+
+
+//Using SESSION as a Middleware
+app.use(session(sessionOptions));
+
+//Using connect-flash
+app.use(flash());
 
 
 //FORMING CONNECTION WITH THE DATABASE
@@ -73,9 +89,12 @@ app.get("/", (req, res) => {
 });
 
 
-
-
-
+//Creating CONNECT-FLASH Middleware for Messages
+app.use((req, res, next) => {
+    res.locals.success = req.flash("success");
+    res.locals.error = req.flash("error");
+    next();
+})
 
 app.use("/listings", listings);
 app.use("/listings/:id/reviews", reviews);

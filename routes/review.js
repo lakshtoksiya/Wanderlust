@@ -2,6 +2,10 @@
 const express = require("express");
 
 
+//Creating the Router Object 
+const router = express.Router({mergeParams: true});
+
+
 //Requiring the wrapAsync
 const wrapAsync = require("../utils/wrapAsync.js");
 
@@ -20,9 +24,6 @@ const Review = require("../models/review.js");
 //Requiring the Listing Model Schema
 const Listing = require("../models/listing.js")
 
-
-//Creating the Router Object 
-const router = express.Router();
 
 
 //JOI_SCHEMA VALIDATION for REVIEW
@@ -52,6 +53,7 @@ router.post("/", validateReview, wrapAsync(async (req, res) => {
     // console.log("New review saved");
     // res.send("New review added");
 
+    req.flash("success", "New Review Added !");
     res.redirect(`/listings/${listing._id}`);
 }));
 
@@ -63,6 +65,7 @@ router.delete("/:reviewId", wrapAsync(async (req, res) => {
     await Listing.findByIdAndUpdate(id, {$pull: {reviews: reviewId}});
     await Review.findByIdAndDelete(reviewId);
 
+    req.flash("success", "Review Deleted !");
     res.redirect(`/listings/${id}`);
 }));
 
