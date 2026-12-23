@@ -25,11 +25,15 @@ const ExpressError = require("./utils/ExpressError.js");
 
 
 //Requiring Express Router for Lisitng
-const listings = require("./routes/listing.js");
+const listingRouter = require("./routes/listing.js");
 
 
 //Requiring Express Router for Review
-const reviews = require("./routes/review.js");
+const reviewRouter = require("./routes/review.js");
+
+
+//Requiring Express Router for User
+const userRouter = require("./routes/user.js");
 
 
 //Setting-Up VIEW ENGINE and PATH for ejs
@@ -60,11 +64,20 @@ const sessionOptions = {
 const flash = require("connect-flash");
 
 
-//Using SESSION as a Middleware
-app.use(session(sessionOptions));
 
-//Using connect-flash
-app.use(flash());
+
+//Requiring Passport
+const passport = require("passport");
+//Requiring Passport LOCAL-STRATERGY
+const LocalStrategy = require("passport-local").Strategy;
+
+
+
+//Requiring USER-MODEL
+const User = require("./models/user.js");
+
+
+
 
 
 //FORMING CONNECTION WITH THE DATABASE
@@ -89,15 +102,51 @@ app.get("/", (req, res) => {
 });
 
 
+//Using SESSION as a Middleware
+app.use(session(sessionOptions));
+
+//Using connect-flash
+app.use(flash());
+
+
+
+//PASSPORT CONFIGURATION
+app.use(passport.initialize());
+app.use(passport.session());
+
+passport.use(new LocalStrategy(User.authenticate()));
+
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
+
 //Creating CONNECT-FLASH Middleware for Messages
 app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
     next();
-})
+});
 
-app.use("/listings", listings);
-app.use("/listings/:id/reviews", reviews);
+
+
+//Creating a new Demo Users Schema and adding it into the DataBase
+// app.get("/demouser", async (req, res) =>  {
+//   let fakeUser = new User({
+//     email: "student@gmail.com",
+//     username: "student",
+//   });
+
+  //Storing the user -> DataBase ke andar user ko save kar dega with this PASSWoRD
+//   let registeredUser = await User.register(fakeUser, "hellostudent");
+//   res.send(registeredUser);
+// });
+
+
+
+//Using Routers
+app.use("/listings", listingRouter);
+app.use("/listings/:id/reviews", reviewRouter);
+app.use("/", userRouter);
 
 
 
