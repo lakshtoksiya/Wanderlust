@@ -26,13 +26,13 @@ router.post("/signup", wrapAsync(async(req, res) => {
     //Creating New User
         const newUser = new User({username, email});
     //newUser ko register karwa ne ke liye DATABASE ke andar
-        const registeredUser = awaitUser.register(newUser, password);
+        const registeredUser = await User.register(newUser, password);
         console.log(registeredUser);
     //jaise hi user register ho jaega toh -> Message FLASH kara dete hai
         req.flash("success", "Welcome to Wanderlust!");
         res.redirect("/listings");
     } catch(err)  {
-        req.flash("error", "err.message");
+        req.flash("error", err.message);
         res.redirect("/signup");
     };
    })
@@ -51,7 +51,7 @@ router.post(
         failureFlash: true
     }),
     async (req, res) => {
-      res.flash("Welcome back to Wanderlust");
+      req.flash("success", "Welcome back to Wanderlust");
       res.redirect("/listings");
   }
 );

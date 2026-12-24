@@ -22,6 +22,10 @@ const {listingSchema} = require("../schema.js");
 const Listing = require("../models/listing.js");
 
 
+//Requiring LOGGED-IN Middleware
+const {isLoggedIn} = require("../middleware.js");
+
+
 
 //JOI_SCHEMA VALIDATION for LISTING
 const validateListing = (req, res, next) => {
@@ -45,7 +49,7 @@ router.get("/", wrapAsync(async (req, res) => {
 
 
 //NEW ROUTE
-router.get("/new", (req, res) => {
+router.get("/new", isLoggedIn,(req, res) => {
     res.render("listings/new.ejs")
 });
 
@@ -57,18 +61,22 @@ router.get("/:id" , wrapAsync(async (req, res) => {
 
     if(!listing){
         req.flash("error", "The listing you requested for does not exist !");
-    };
+        res.redirect("/listings");
+    }
 
-        //jo bhi data aaega usee ham pass kar denge show.ejs ko
-        res.render("listings/show.ejs", {listing});
+    //jo bhi data aaega usee ham pass kar denge show.ejs ko
+    res.render("listings/show.ejs", {listing});
+
 }));
 
 
 
 //CREATE ROUTE(accepting request from new route)
    //ASYNCHRONOUS FUNCTION because we are performing changes in the DataBase
+     //Request sending from HOPPSTOCH or POSTMAN
 router.post(
     "/", 
+    isLoggedIn,
     validateListing,
     wrapAsync(async (req, res) => { 
 //    let result = listingSchema.validate(req.body);
@@ -84,17 +92,29 @@ router.post(
 
 
 //EDIT ROUTE
-router.get("/:id/edit", wrapAsync(async (req, res) => {
+router.get(
+    "/:id/edit", 
+    isLoggedIn,
+    wrapAsync(async (req, res) => {
     let {id} = req.params; //extracting the id
     const listing = await Listing.findById(id);   //finding listing on the basis of id
-        //jo bhi data(listing) aaega usee ham pass kar denge edit.ejs ko
-        res.render("listings/edit.ejs", {listing});
+
+    //agar ye listing hamare liye exist nhi karti 
+    if(!listing){
+        req.flash("error", "The listing you requested for does not exist !");
+        res.redirect("/listings");
+    }
+
+    //jo bhi data(listing) aaega usee ham pass kar denge edit.ejs ko
+    res.render("listings/edit.ejs", {listing});
+
 }));
 
 
 //UPDATE ROUTE
 router.put(
-    "/:id", 
+    "/:id",
+    isLoggedIn, 
     validateListing,
     wrapAsync(async (req, res) => {
       let {id} = req.params; //extracting the id
@@ -108,7 +128,10 @@ router.put(
 
 
 //DELETE ROUTE
-router.delete("/:id", wrapAsync(async (req, res) => {
+router.delete(
+    "/:id",
+    isLoggedIn,
+    wrapAsync(async (req, res) => {
     let {id} = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);
     console.log(deletedListing);
