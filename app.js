@@ -120,10 +120,14 @@ passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
 
+
 //Creating CONNECT-FLASH Middleware for Messages
+ //MIDDELWARE for Defining LOCALS
 app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
+    //abhi jis user ka SESSION chal rha hai uske releated info store karna
+    res.locals.currUser = req.user; 
     next();
 });
 
