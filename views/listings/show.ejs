@@ -7,6 +7,7 @@
     <div class="card listing-card">
         <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
         <div class="card-body">
+            <p class="card-text"><b>Owned by : </b><b><i><%= listing.owner.username %></i></b></p>
             <p class="card-text"><%= listing.title %></p>
         </div>
     </div>
@@ -20,18 +21,29 @@
         <li><%= listing.country %></li>
     </ul>
     <br>
+
+   <% if(currUser && listing.owner._id.equals(currUser._id)) { %>
     <div class="d-flex gap-3 mt-3">
-        <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark edit-btn">Edit this Listing</a>
+        <a 
+        href="/listings/<%= listing._id %>/edit" 
+        class="btn btn-dark edit-btn"
+        >Edit this Listing
+        </a>
 
        <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE"
             onsubmit="return confirm('Are you sure you want to delete this listing ?');">
            <button type="submit" class="btn btn-dark">Delete</button>
         </form>
     </div>
+<% } %>
     <br /><br />
  </div>
-<hr/>
+  
+
  <div class="col-6 offset-3 mb-3">
+    <hr />
+    <!-- if currentUser exits then we will show our add reviews -->
+    <% if(currUser) { %>  
     <h4>Leave a Review</h4>
     <form 
     action="/listings/<%= listing.id %>/reviews" 
@@ -59,8 +71,9 @@
     </br>
     <button class="btn btn-outline-dark">Submit</button>
     </form>
+ <hr />   
+<% } %>
 
-    <hr />
 
    <p><b><i>All Reviews</i></b></p>
 <div class="row ms-3 me-3 mb-3">
@@ -68,7 +81,7 @@
         <div class="col-md-6 mb-4">
             <div class="card review-card h-100">
                 <div class="card-body">
-                    <h5 class="card-title">James Smith</h5>
+                    <h5 class="card-title">@<%= review.author.username %></h5>
                     <p class="card-text"><%= review.comment %></p>
                     <p class="card-text"><%= review.rating %> Stars</p>
                 </div>

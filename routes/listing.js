@@ -10,13 +10,6 @@ const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
 
 
-//Requiring ExpressError CLASS
-const ExpressError = require("../utils/ExpressError.js");
-
-
-//Requiring JOI-SCHEMA Validation for Listing
-const {listingSchema} = require("../schema.js");
-
 
 //Requiring the Listing Model
 const Listing = require("../models/listing.js");
@@ -26,19 +19,15 @@ const Listing = require("../models/listing.js");
 const {isLoggedIn} = require("../middleware.js");
 
 
+//Requiring OWNER Middleware
+const {isOwner} = require("../middleware.js");
 
-//JOI_SCHEMA VALIDATION for LISTING
-const validateListing = (req, res, next) => {
-    let {error} = listingSchema.validate(req.body);
-   if(error){
-    let errMsg = error.details.map((el) => el.message).join(",");
-                  //saari-ki-saari error details se -> individual el ka message return hokar aa jayega
-    throw new ExpressError(400, errMsg);
-   }
-    else {
-        next();
-    }
-};
+
+//Requiring OWNER Middleware
+const {validateListing} = require("../middleware.js");
+
+
+
 
 
 //INDEX ROUTE (TO PRINT ALL THE DATA)
@@ -57,13 +46,16 @@ router.get("/new", isLoggedIn,(req, res) => {
 //SHOW ROUTE(individual listing ka poora-ka-poora data print karvana)
 router.get("/:id" , wrapAsync(async (req, res) => {
     let {id} = req.params;//extracting the id
-    const listing = await Listing.findById(id).populate("reviews");;   //finding on the basis of id
+    const listing = await Listing.findById(id)     //finding on the basis of id
+    .populate("reviews")  //listing jo database se aa rhi hai uske related sare reviews toh aaenge
+    .populate("owner");   //sath mein owner ki bhi saari information aaegi
 
     if(!listing){
         req.flash("error", "The listing you requested for does not exist !");
         res.redirect("/listings");
     }
 
+    console.log(listing);
     //jo bhi data aaega usee ham pass kar denge show.ejs ko
     res.render("listings/show.ejs", {listing});
 
@@ -79,12 +71,11 @@ router.post(
     isLoggedIn,
     validateListing,
     wrapAsync(async (req, res) => { 
-//    let result = listingSchema.validate(req.body);
-//    console.log(result);
-//    if(result.error){
-//     throw new ExpressError(400, result.error);
-//    }
+
    const newListing = new Listing(req.body.listing);
+   //new listing ka jo qwner ho uske andar current user ki hi id store ho
+   newListing.owner = req.user._id;
+   //new listing is saving
    await newListing.save();
    req.flash("success", "New Listing Created !");
    res.redirect("/listings");          
@@ -95,6 +86,7 @@ router.post(
 router.get(
     "/:id/edit", 
     isLoggedIn,
+    isOwner,
     wrapAsync(async (req, res) => {
     let {id} = req.params; //extracting the id
     const listing = await Listing.findById(id);   //finding listing on the basis of id
@@ -114,13 +106,12 @@ router.get(
 //UPDATE ROUTE
 router.put(
     "/:id",
-    isLoggedIn, 
+    isLoggedIn,  //kya user logged-in hai 
+    isOwner,  //kya user ke pass permission hai update karne ki(kya user OWNER hai)
     validateListing,
     wrapAsync(async (req, res) => {
       let {id} = req.params; //extracting the id
-      await Listing.findByIdAndUpdate(id, {...req.body.listing});
-    //   res.redirect("/listings");
-
+      await Listing.findByIdAndUpdate(id, { ...req.body.listing });
       req.flash("success", "Listing Updated !");    
       //show route pe bhi redirect kar sakte hai
       res.redirect(`/listings/${id}`);
@@ -131,6 +122,7 @@ router.put(
 router.delete(
     "/:id",
     isLoggedIn,
+    isOwner,
     wrapAsync(async (req, res) => {
     let {id} = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);

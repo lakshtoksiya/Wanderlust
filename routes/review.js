@@ -14,10 +14,6 @@ const wrapAsync = require("../utils/wrapAsync.js");
 const ExpressError = require("../utils/ExpressError.js");
 
 
-//Requiring JOI-SCHEMA Validation for Review
-const {reviewSchema} = require("../schema.js");
-
-
 //Requiring REVIEW-MODEL Schema
 const Review = require("../models/review.js");
 
@@ -25,26 +21,23 @@ const Review = require("../models/review.js");
 const Listing = require("../models/listing.js")
 
 
-
-//JOI_SCHEMA VALIDATION for REVIEW
-const validateReview = (req, res, next) => {
-    let {error} = reviewSchema.validate(req.body);
-   if(error){
-    let errMsg = error.details.map((el) => el.message).join(",");
-                  //saari-ki-saari error details se -> individual el ka message return hokar aa jayega
-    throw new ExpressError(400, errMsg);
-   }
-    else {
-        next();
-    }
-};
+//Requiring VALIDATE-REVIEW Middleware
+const {
+    validateReview, 
+    isLoggedIn, 
+    isreviewAuthor
+} = require("../middleware.js");
 
 
 //REVIEWs POST-ROUTE
-router.post("/", validateReview, wrapAsync(async (req, res) => {
+router.post(
+    "/",
+    isLoggedIn, 
+    validateReview, 
+    wrapAsync(async (req, res) => {
     let listing = await Listing.findById(req.params.id);
     let newReview = new Review(req.body.review);
-
+    newReview.author = req.user._id;   //new review create kar rahe hai toh uske related ek author associated hone chanhiye
     listing.reviews.push(newReview);
 
     await newReview.save();
@@ -59,7 +52,11 @@ router.post("/", validateReview, wrapAsync(async (req, res) => {
 
 
 //REVIEWS DELETE ROUTE
-router.delete("/:reviewId", wrapAsync(async (req, res) => {
+router.delete(
+    "/:reviewId",
+    isLoggedIn,
+    isreviewAuthor,  //review delete karne se pehle check karo ki jo delete kar rha hai usne hi review create kiya hai 
+    wrapAsync(async (req, res) => {
     let {id, reviewId} = req.params;
 
     await Listing.findByIdAndUpdate(id, {$pull: {reviews: reviewId}});

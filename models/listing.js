@@ -13,25 +13,22 @@ const listingSchema = new Schema({
         required: true
     },
     description: String,
-    // image: {
-    //     type: String,
-    //     default:
-    //          "https://unsplash.com/photos/hand-holding-house-keys-over-miniature-houses-t0CRdNl_mTg",
-    //     set: (v) =>       //Default image if user doesn't submit it
-    //         v === ""
-    //           ? "https://unsplash.com/photos/hand-holding-house-keys-over-miniature-houses-t0CRdNl_mTg"
-    //           : v,
-    // },
     image: {
     filename: {
         type: String,
-        default: "listingimage",
-     },
+        default: "listingimage"
+    },
     url: {
         type: String,
         default: "https://images.unsplash.com/photo-1625505826533-5c80aca7d157?auto=format&fit=crop&w=800&q=60",
-    },
-    },
+        set: (v) => {
+            if (typeof v === "string" && v.trim() === "") {
+                return undefined;
+            }
+            return v;
+        }
+    }
+},
     price: Number,
     location: String,
     country: String,
@@ -41,6 +38,10 @@ const listingSchema = new Schema({
             ref: "Review"
         },
     ],
+    owner: {
+         type:Schema.Types.ObjectId,
+         ref: "User",
+    }
 });
 
 listingSchema.post("findOneAndDelete", async (listing) => {
