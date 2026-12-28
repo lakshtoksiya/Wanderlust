@@ -2,7 +2,7 @@
 const Listing = require("./models/listing");
 
 //Requiring the Review Models
-const Review = require("./models/listing");
+const Review = require("./models/review");
 
 
 //Requiring ExpressError CLASS
@@ -22,7 +22,7 @@ const {reviewSchema} = require("./schema.js");
 module.exports.isLoggedIn = (req, res, next) => {
      if (!req.isAuthenticated()) {
         //redirectUrl -> login route ko pass kar diya
-        req.session.redirectUrl = req.oringinalUrl;
+        req.session.redirectUrl = req.originalUrl;
         req.flash("error", "You must be logged in to create listing !");
         return res.redirect("/login");
     }
@@ -32,7 +32,7 @@ module.exports.isLoggedIn = (req, res, next) => {
 
 module.exports.saveRedirectUrl = (req, res, next) => {
     if(req.session.redirectUrl) {
-        res.locals.redirectUrl = res.session.redirectUrl;
+        res.locals.redirectUrl = req.session.redirectUrl;
     }
     next();
 };
@@ -84,7 +84,13 @@ module.exports.isreviewAuthor = async(req, res, next) => {
     //Checking if the review author is the current-user
      let { id, reviewId } = req.params;
      let review = await Review.findById(reviewId);  //review ko leke aaenge apne DATABASE se
-      if(!review.author._id.equals(res.locals.currUser._id)) {
+
+      if (!review) {
+        req.flash("error", "Review does not exist!");
+        return res.redirect(`/listings/${id}`);
+      }
+
+      if(!review.author || !review.author._id.equals(res.locals.currUser._id)) {
         req.flash("error", "You are not the author of this Review");
         return res.redirect(`/listings/${id}`);  //redirecting to the show page
       }

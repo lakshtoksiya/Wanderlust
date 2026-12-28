@@ -23,43 +23,28 @@ const {isLoggedIn} = require("../middleware.js");
 const {isOwner} = require("../middleware.js");
 
 
-//Requiring OWNER Middleware
+//Requiring VALIDATE-LISTING Middleware
 const {validateListing} = require("../middleware.js");
 
 
+//Requiring the Listing-Controller
+const listingController = require("../controllers/listings.js");
 
 
 
 //INDEX ROUTE (TO PRINT ALL THE DATA)
-router.get("/", wrapAsync(async (req, res) => {
-       const allListings = await Listing.find({});
-       res.render("listings/index.ejs", {allListings});
-    }));
+router.get("/", wrapAsync(listingController.index));    //jaise hi router ke pass get request aaye(root route ke pass)->waise hi kya ho index name ka jo callback function hai wo execute ho jaye
 
 
 //NEW ROUTE
-router.get("/new", isLoggedIn,(req, res) => {
-    res.render("listings/new.ejs")
-});
+router.get("/new", isLoggedIn, listingController.renderNewForm);
 
 
 //SHOW ROUTE(individual listing ka poora-ka-poora data print karvana)
-router.get("/:id" , wrapAsync(async (req, res) => {
-    let {id} = req.params;//extracting the id
-    const listing = await Listing.findById(id)     //finding on the basis of id
-    .populate("reviews")  //listing jo database se aa rhi hai uske related sare reviews toh aaenge
-    .populate("owner");   //sath mein owner ki bhi saari information aaegi
-
-    if(!listing){
-        req.flash("error", "The listing you requested for does not exist !");
-        res.redirect("/listings");
-    }
-
-    console.log(listing);
-    //jo bhi data aaega usee ham pass kar denge show.ejs ko
-    res.render("listings/show.ejs", {listing});
-
-}));
+router.get(
+    "/:id" , 
+    wrapAsync(listingController.showListing)
+);
 
 
 
@@ -70,16 +55,8 @@ router.post(
     "/", 
     isLoggedIn,
     validateListing,
-    wrapAsync(async (req, res) => { 
-
-   const newListing = new Listing(req.body.listing);
-   //new listing ka jo qwner ho uske andar current user ki hi id store ho
-   newListing.owner = req.user._id;
-   //new listing is saving
-   await newListing.save();
-   req.flash("success", "New Listing Created !");
-   res.redirect("/listings");          
-}));
+    wrapAsync(listingController.createListing)
+);
 
 
 //EDIT ROUTE
@@ -87,20 +64,8 @@ router.get(
     "/:id/edit", 
     isLoggedIn,
     isOwner,
-    wrapAsync(async (req, res) => {
-    let {id} = req.params; //extracting the id
-    const listing = await Listing.findById(id);   //finding listing on the basis of id
-
-    //agar ye listing hamare liye exist nhi karti 
-    if(!listing){
-        req.flash("error", "The listing you requested for does not exist !");
-        res.redirect("/listings");
-    }
-
-    //jo bhi data(listing) aaega usee ham pass kar denge edit.ejs ko
-    res.render("listings/edit.ejs", {listing});
-
-}));
+    wrapAsync(listingController.renderEditForm)
+);
 
 
 //UPDATE ROUTE
@@ -109,13 +74,8 @@ router.put(
     isLoggedIn,  //kya user logged-in hai 
     isOwner,  //kya user ke pass permission hai update karne ki(kya user OWNER hai)
     validateListing,
-    wrapAsync(async (req, res) => {
-      let {id} = req.params; //extracting the id
-      await Listing.findByIdAndUpdate(id, { ...req.body.listing });
-      req.flash("success", "Listing Updated !");    
-      //show route pe bhi redirect kar sakte hai
-      res.redirect(`/listings/${id}`);
-}));
+    wrapAsync(listingController.updateListing)
+);
 
 
 //DELETE ROUTE
@@ -123,13 +83,8 @@ router.delete(
     "/:id",
     isLoggedIn,
     isOwner,
-    wrapAsync(async (req, res) => {
-    let {id} = req.params;
-    let deletedListing = await Listing.findByIdAndDelete(id);
-    console.log(deletedListing);
-    req.flash("success", "Listing Deleted !");
-    res.redirect("/listings");
-}));
+    wrapAsync(listingController.deleteListing)
+);
 
 
 //exporting the router object 
