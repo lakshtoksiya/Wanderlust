@@ -56,7 +56,7 @@ app.use(express.static(path.join(__dirname, "/public")));
 //Requiring EXPRESS-SESSION Middleware
 const session = require("express-session");
 //Requiring MONGO-SESSION Middleware
-const MongoStore = require("connect-mongo");    //it will create a mongo store for us
+const MongoStore = require("connect-mongo").default;   //it will create a mongo store for us
 
 //FORMING CONNECTION WITH THE DATABASE
 const dbUrl = process.env.ATLASDB_URL;
@@ -72,7 +72,7 @@ const store = MongoStore.create({
     touchAfter: 24 * 3600,
 });
 
-store.on("error", () => {
+store.on("error", (error) => {
     console.log("ERROR in MONGO SESSION STORE", error);
 });
 
