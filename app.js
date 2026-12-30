@@ -58,6 +58,10 @@ const session = require("express-session");
 //Requiring MONGO-SESSION Middleware
 const MongoStore = require("connect-mongo");    //it will create a mongo store for us
 
+//FORMING CONNECTION WITH THE DATABASE
+const dbUrl = process.env.ATLASDB_URL;
+
+
 
 //Creating Mongo SESSION-OPTIONs
 const store = MongoStore.create({
@@ -104,9 +108,6 @@ const LocalStrategy = require("passport-local").Strategy;
 const User = require("./models/user.js");
 
 
-
-//FORMING CONNECTION WITH THE DATABASE
-const dbUrl = process.env.ATLASDB_URL;
 
 
 main()
