@@ -8,6 +8,7 @@
           action="/listings/<%= listing._id %>?_method=PUT"
           class="needs-validation"
           novalidate
+          enctype="multipart/form-data"
           >
         <div class="mb-3">
             <label for="title" class="form-label">Title</label>
@@ -28,16 +29,21 @@
         </div>
 
         <div class="mb-3">
-            <label for="image" class="form-label">Image Link/url</label>
+            Original Listing Image <br />
+            <img 
+              src="<%= originalImageUrl %>" 
+              style="width: 200px; height: 150px;"
+            />
+        </div>
+
+        <div class="mb-3">
+            <label for="image" class="form-label">Upload New Image</label>
          <input 
          id="image"
-         name="listing[image][url]" 
-         value="<%= listing.image.url %>" 
-         type="text" 
+         name="listing[image]" 
+         type="file" 
          class="form-control"
-         required
          />
-          <div class="invalid-feedback">Please enter a valid Image Link/URL</div>
          </div>
      
          <div class="row"> 
@@ -84,6 +90,6 @@
     </form>
     </div>
 </div>
-<script src="/js/script.js"></script>
+
 
 <!-- ISKE ANDAR HAMRI LISTING AAEGI -->

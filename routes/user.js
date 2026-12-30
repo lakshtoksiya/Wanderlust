@@ -21,26 +21,28 @@ const userController = require("../controllers/user.js");
 
 
 
-router.get(
-    "/signup", 
-    userController.renderSignupForm
-);
-
-
-router.post(
-    "/signup", 
+router
+.route("/signup")
+//To render sign-up form
+.get( 
+userController.renderSignupForm
+)
+//To sign-up
+.post(
     wrapAsync(userController.signup)
 );
 
 
-router.get(
-    "/login", 
+router
+.route("/login")
+//To render login form
+.get( 
+    // "/login",
     userController.renderLoginForm
-);
-
-
-router.post(
-    "/login",
+)
+//To login
+.post(
+    // "/login",
     saveRedirectUrl, //redirect-url save karvaega req ke session body ke locals mein
     passport.authenticate("local", {
         failureRedirect: "/login",   //geting logged in with the help of passport
@@ -54,5 +56,6 @@ router.get(
     "/logout", 
     userController.logout
 );
+
 
 module.exports = router;

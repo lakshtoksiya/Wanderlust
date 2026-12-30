@@ -1,8 +1,16 @@
+//Requiring the .env
+if(process.env.NODE_ENV != "production"){
+    require("dotenv").config();
+}
+
+
 //Requiring the Express
 const express = require("express");
 const app = express();
+
 //Requiring the Mongoose
 const mongoose = require("mongoose");
+
 //Requiring the path
 const path = require("path");
 
@@ -47,9 +55,27 @@ app.use(express.static(path.join(__dirname, "/public")));
 
 //Requiring EXPRESS-SESSION Middleware
 const session = require("express-session");
+//Requiring MONGO-SESSION Middleware
+const MongoStore = require("connect-mongo");    //it will create a mongo store for us
+
+
+//Creating Mongo SESSION-OPTIONs
+const store = MongoStore.create({
+    mongoUrl: dbUrl,
+    crypto: {
+        secret: process.env.SECRET,
+    },
+    touchAfter: 24 * 3600,
+});
+
+store.on("error", () => {
+    console.log("ERROR in MONGO SESSION STORE", error);
+});
+
 //Creating SESSION-OPTIONS
 const sessionOptions = {
-    secret: "mysupersecretcode",
+    store: store,
+    secret: process.env.SECRET,
     resave: false,
     saveUninitialized: true,
     cookie: {
@@ -58,6 +84,7 @@ const sessionOptions = {
         httpOnly: true,
     },
 };
+
 
 
 //Requiring the CONNECT-FLASH
@@ -78,10 +105,9 @@ const User = require("./models/user.js");
 
 
 
-
-
 //FORMING CONNECTION WITH THE DATABASE
-const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+const dbUrl = process.env.ATLASDB_URL;
+
 
 main()
   .then((res) => {
@@ -91,15 +117,15 @@ main()
     console.log(err);
   });
 
-async function main() {
-    await mongoose.connect(MONGO_URL);
-}
+async function main() {   //CONNECTING WITH THE DATABSE WITH THE HELP OF ASYNC FUNCTION
+    await mongoose.connect(dbUrl);  //mongoose connect toh karega database ke sath but ab
+}                                   //hamare local sys wale DB ke sath nhi ATLAS wale DB ke sath
 
 
-//ROOT ROUTE
-app.get("/", (req, res) => {
-    res.send("Hi,I am Root");
-});
+// //ROOT ROUTE
+// app.get("/", (req, res) => {
+//     res.send("Hi,I am Root");
+// });
 
 
 //Using SESSION as a Middleware
